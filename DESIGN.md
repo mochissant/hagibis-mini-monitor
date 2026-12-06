@@ -23,19 +23,24 @@ typography:
     fontFeature: '"tnum" 1'
   supporting:
     fontFamily: -apple-system, "Hiragino Sans", sans-serif
-    fontSize: 40px
+    fontSize: 48px
     fontWeight: 400
     lineHeight: 1.3
     fontFeature: '"tnum" 1'
   corner-clock:
     fontFamily: -apple-system, "Hiragino Sans", sans-serif
-    fontSize: 40px
+    fontSize: 48px
     fontWeight: 400
     lineHeight: 1
     fontFeature: '"tnum" 1'
+  tanu-message:
+    fontFamily: -apple-system, "Hiragino Sans", sans-serif
+    fontSize: 40px
+    fontWeight: 400
+    lineHeight: 1.3
   label:
     fontFamily: -apple-system, "Hiragino Sans", sans-serif
-    fontSize: 20px
+    fontSize: 32px
     fontWeight: 400
     lineHeight: 1.2
 spacing:
@@ -50,11 +55,6 @@ rounded:
   none: 0px
   sm: 4px
   full: 9999px
-motion:
-  state-change:
-    duration: 200ms
-    delay: 0ms
-    timingFunction: ease-out
 components:
   stage:
     backgroundColor: "{colors.background}"
@@ -82,10 +82,13 @@ components:
     rounded: "{rounded.sm}"
   hairline:
     backgroundColor: "{colors.border}"
-    height: 1px
+    height: 2px
   stage-night:
     backgroundColor: "{colors.night.background}"
     textColor: "{colors.night.foreground}"
+  tanu-message:
+    textColor: "{colors.muted-foreground}"
+    typography: "{typography.tanu-message}"
   supporting-text-night:
     backgroundColor: "{colors.night.background}"
     textColor: "{colors.night.muted-foreground}"
@@ -115,7 +118,9 @@ components:
 - 書体は OS 標準（San Francisco / ヒラギノ角ゴ）のみ。Web フォントは読み込まない。
 - 数字はすべて等幅数字（`tnum`、Tailwind の `tabular-nums`）。分が変わっても桁の位置が動かない。
 - `display`（160px）は一画面に一つだけ。ふだんは現在時刻、出発前は「17:05 に出る」。140〜180px の範囲で実機を見て決める。
-- `supporting`（40px）は補足一行。36〜50px の範囲で実機を見て決める。
+- `supporting`（48px）は補足一行。48〜56px の範囲で実機を見て決める。実寸は縦5cmで、60〜70cm から読むため（根拠は `docs/hardware-hagibis.md` §6）。
+- `label`（32px）は「試作・サンプル」など読めなくても困らないものだけ。たぬの状態ラベル（「確認待ち」）は `tanu-message` と同じ 40px 以上。
+- 実機のパネルが 480×320 の可能性があるので、細い字（Light 以下）は使わない。
 - 出発前の画面では、現在時刻を `corner-clock` で左上に置く。主表示と大きさ・位置・文言で区別し、取り違えを防ぐ。
 
 ## Layout
@@ -126,7 +131,7 @@ components:
 
 ## Elevation & Depth
 
-影は使わない。面は背景の一枚だけで、重なりや奥行きの表現はしない。区切りが必要なときだけ `border` 色の1px 線を一本使う（重ね掛けしない）。
+影は使わない。面は背景の一枚だけで、重なりや奥行きの表現はしない。区切りが必要なときだけ `border` 色の2px 線を一本使う（重ね掛けしない。1px は粗いパネルで消える）。
 
 ## Shapes
 
@@ -135,7 +140,8 @@ components:
 ## Motion
 
 - 常に動いているものは置かない。スプライトシートのコマ送りもしない。
-- 動きは状態が変わる瞬間だけ（画面の切り替え、たぬの状態の変化）。`state-change` の 200ms のフェードのみ。
+- 動きは状態が変わる瞬間だけ（画面の切り替え、たぬの状態の変化）。200ms・`ease-out` のフェード（opacity）のみ。
+- design.md v0.4.0 の CLI は `motion` トークンを扱わない（lint で警告、書き出し対象外）ため、値はこの文章で定め、実装では CSS 変数 `--motion-state-change: 200ms ease-out` として持つ。CLI が対応したらトークンに戻す。
 - `prefers-reduced-motion: reduce` のときは即時に切り替える。動きが無くても意味が伝わる作りにする。
 
 ## Voice & Content Strategy
@@ -144,7 +150,7 @@ components:
 - 数字は半角、24時間表示、秒なし。時刻と単位の間は詰める（「25分」「13°C」）。
 - 天気は一行にまとめる:「13°C・降水確率50%」。データが無いときは何も出さない（「雨なし」「—」も出さない）。
 - たぬのラベルは短く:「調べもの中」「確認待ち」。中身や進捗率は出さない。
-- たぬの一言（ChatGPT の Dot が送ってくる文）は、たぬの横に `supporting` より小さく出し、たぬの言葉だと分かる位置に置く。24文字まで・一行。時刻や天気などの事実と同じ場所・同じ見た目にしない。
+- たぬの一言（ChatGPT の Dot が送ってくる文）は、たぬの横に `tanu-message`（40px）で出し、たぬの言葉だと分かる位置に置く。16文字まで・一行。時刻や天気などの事実と同じ場所・同じ見た目にしない。
 - 予定名・メール本文・住所・個別のタスク名は出さない。
 - サンプルデータの間は「試作・サンプル」と小さく出す。
 
@@ -157,6 +163,7 @@ shadcn/ui の `Badge`（`variant="outline"`）をラベルに使う。それ以�
 - **supporting-text**: 補足の一行。
 - **corner-clock**: 出発前の画面の、左上の現在時刻。
 - **badge**: 「試作・サンプル」「調べもの中」「確認待ち」。
+- **tanu-message**: たぬの一言。事実の列（左揃えの時刻・補足）とは分けて、たぬの横に置く。
 
 ## Do's and Don'ts
 
