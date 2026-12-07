@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>ミニモニター確認</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #0E1A2B; color: #E8ECF4;
+    font-family: -apple-system, "Hiragino Sans", sans-serif; overflow: hidden; }
+  body { padding: 16px; box-sizing: border-box; }
+  .info { font-size: 28px; font-variant-numeric: tabular-nums; }
+  .row { display: flex; gap: 16px; align-items: flex-end; margin-top: 12px; }
+  .lines { width: 120px; height: 80px; }
+  .v1 { background: repeating-linear-gradient(90deg, #fff 0 1px, #000 1px 2px); }
+  .v2 { background: repeating-linear-gradient(90deg, #fff 0 2px, #000 2px 4px); }
+  .cap { font-size: 20px; color: #9AA6BA; text-align: center; }
+  .sizes span { display: inline-block; margin-right: 24px; font-variant-numeric: tabular-nums; }
+  .big { font-size: 160px; line-height: 1; font-weight: 500; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+</style>
+</head>
+<body>
+  <div class="info" id="info"></div>
+  <div class="row">
+    <div><div class="lines v1"></div><div class="cap">1px</div></div>
+    <div><div class="lines v2"></div><div class="cap">2px</div></div>
+    <div class="big">17:05</div>
+  </div>
+  <div class="sizes">
+    <span style="font-size:32px">32 あと25分</span>
+    <span style="font-size:40px">40 あと25分</span>
+  </div>
+  <div class="sizes">
+    <span style="font-size:48px">48 あと25分</span>
+    <span style="font-size:56px">56 降水確率50%</span>
+  </div>
+<script>
+  const el = document.getElementById("info");
+  function show() {
+    el.textContent = `画面 ${screen.width}×${screen.height} / ウインドウ ${innerWidth}×${innerHeight} / 倍率 ${devicePixelRatio}`;
+  }
+  show(); addEventListener("resize", show);
+</script>
+</body>
+</html>
