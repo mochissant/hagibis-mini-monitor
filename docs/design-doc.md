@@ -229,7 +229,7 @@ const Input = z.object({
 
 ### 5.4 データの置き場所のルール
 
-- 初版はリポジトリ内のサンプル JSON（`public/samples/*.json`）のみ。
+- 初版はリポジトリ内のサンプル（`src/data/samples.ts`。いつ開いても同じ場面になるよう、開いた時刻からの相対で作る）のみ。
 - 実データ（予定・天気・状態）は**ビルド成果物に含めない**。次の版で、閲覧時に許可された取得元から読む形にする。
 - 入力データの定義を変える PR では、同じ PR で本書 §5 も直す。
 
@@ -303,10 +303,10 @@ else:
 | CSS | Tailwind CSS v4 | 指定。`DESIGN.md` から `@theme` を書き出せる |
 | UI | shadcn/ui（`npx shadcn@latest init` → `add badge`） | 指定 |
 | 入力の検査 | zod | 既存の定番。スキーマが型とデータ定義の文書を兼ねる |
-| テスト | Vitest（判定ロジック、偽の時計）、Playwright（960×640 と 1920×1280 で画面確認） | Playwright はこの環境に導入済み |
+| テスト | Vitest（判定ロジック、偽の時計）、Playwright（960×640・1920×1280・960×540 で画面確認） | Playwright は開発環境に導入済みのものを使い、依存には入れない |
 | フォント | OS の標準（`-apple-system`, `"Hiragino Sans"`） | Web フォントを読み込まない。オフラインで動き、通信量も増えない |
 
-### 7.1 ディレクトリ構成（予定）
+### 7.1 ディレクトリ構成（MVP 実装済み）
 
 ```
 DESIGN.md                 見た目の決まり（トークン＋理由）
@@ -316,26 +316,33 @@ docs/
   ミニモニター_Claude実装依頼.md
 reference/spritesheet.webp
 public/
-  samples/*.json          §8.2 のサンプル
-  tanu/spritesheet.webp   素材（reference からコピー）
+  tanu/poses.webp         reference/spritesheet.webp から使う3コマだけ切り出したもの（描き替えなし）
 src/
   domain/                 判断ロジック（React に依存しない純粋な関数）
+    config.ts             §5.3
     select-view.ts        §6.1
     time.ts               §6.2 の書式
   data/
     schema.ts             §5.2
-    load.ts               ?scenario= の読み込みと検査
-  hooks/use-now.ts        分の境目と復帰時の再計算
+    samples.ts            §8.2 のサンプル
+    url-options.ts        ?scenario= などの読み込み（§4.4）
+  hooks/
+    use-now.ts            分の境目と復帰時の再計算
+    use-night.ts          夜モード（?theme= / キー N）
+    use-wake-lock.ts      画面を消さない（Screen Wake Lock）
+    use-fullscreen-key.ts キー F で全画面
   components/
     stage.tsx             960×640 の scale-to-fit
     clock-screen.tsx      ふだん
     departure-screen.tsx  出発前
     tanu.tsx              §6.3
     ui/badge.tsx          shadcn/ui
-  index.css               Tailwind と DESIGN.md から書き出した @theme
+  index.css               Tailwind と shadcn/ui のテーマ変数（値は DESIGN.md から手で写す）
 tests/
-  select-view.test.ts
-  screens.spec.ts         Playwright
+  select-view.test.ts     §8.1
+scripts/
+  check-screens.mjs       §8.2（Playwright）
+  check-colors.mjs        §8.3 色の直書き検出
 ```
 
 ---
@@ -355,6 +362,8 @@ tests/
 - 24時台をまたぐ・タイムゾーンを `Asia/Tokyo` に固定した場合
 
 ### 8.2 画面（サンプル＋Playwright）
+
+実装: `npm run check:screens`（`scripts/check-screens.mjs`）。
 
 要望書の完了条件にある6つ＋夜モードをサンプルで用意する。
 
