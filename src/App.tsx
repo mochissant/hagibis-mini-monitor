@@ -11,6 +11,7 @@ import { selectView } from "@/domain/select-view"
 import { useFullscreenKey } from "@/hooks/use-fullscreen-key"
 import { useNight } from "@/hooks/use-night"
 import { useNow } from "@/hooks/use-now"
+import { useRemoteTanu } from "@/hooks/use-remote-tanu"
 import { useWakeLock } from "@/hooks/use-wake-lock"
 
 export default function App() {
@@ -26,12 +27,15 @@ export default function App() {
     [options],
   )
 
+  const remoteTanu = useRemoteTanu(options.tanuUrl)
   const now = useNow(offsetMs)
   const night = useNight(options.theme)
   useWakeLock(options.wakeLock)
   useFullscreenKey()
 
-  const view = selectView(now, input, config, { night })
+  // 受け口があれば、たぬだけ実データに差し替える（他はサンプルのまま。「試作・サンプル」も出したまま）
+  const merged = options.tanuUrl ? { ...input, tanu: remoteTanu } : input
+  const view = selectView(now, merged, config, { night })
 
   return (
     <Stage>

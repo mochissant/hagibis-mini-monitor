@@ -8,6 +8,8 @@ export type UrlOptions = {
   theme: "day" | "night" | null
   timeZone: string | null
   wakeLock: boolean
+  /** たぬの受け口（§12）。http(s) のみ */
+  tanuUrl: string | null
 }
 
 export function readUrlOptions(search: string): UrlOptions {
@@ -23,6 +25,7 @@ export function readUrlOptions(search: string): UrlOptions {
     theme: theme === "night" || theme === "day" ? theme : null,
     timeZone: tz && isValidTimeZone(tz) ? tz : null,
     wakeLock: p.get("wakelock") !== "off",
+    tanuUrl: readHttpUrl(p.get("tanu")),
   }
 }
 
@@ -32,5 +35,15 @@ function isValidTimeZone(tz: string): boolean {
     return true
   } catch {
     return false
+  }
+}
+
+function readHttpUrl(v: string | null): string | null {
+  if (!v) return null
+  try {
+    const u = new URL(v)
+    return u.protocol === "https:" || u.protocol === "http:" ? u.toString() : null
+  } catch {
+    return null
   }
 }

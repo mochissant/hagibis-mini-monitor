@@ -10,7 +10,8 @@
     "preview": "vite preview",
     "test": "vitest run",
     "check:colors": "node scripts/check-colors.mjs",
-    "check:screens": "node scripts/check-screens.mjs"
+    "check:screens": "node scripts/check-screens.mjs",
+    "build:local": "tsc -b && vite build --mode standalone"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.3.5",
@@ -32,6 +33,7 @@
     "oxlint": "^1.94.0",
     "typescript": "~7.0.2",
     "vite": "^8.4.0",
+    "vite-plugin-singlefile": "^2.3.4",
     "vitest": "^5.1.2"
   }
 }
