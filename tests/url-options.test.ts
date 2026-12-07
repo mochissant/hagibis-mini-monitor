@@ -10,6 +10,7 @@ describe("URL の指定", () => {
       timeZone: null,
       wakeLock: true,
       tanuUrl: null,
+      miniDisplay: false,
     })
   })
 

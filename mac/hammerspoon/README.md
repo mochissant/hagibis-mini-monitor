@@ -36,10 +36,34 @@
    ```lua
    tanuClock = require("tanu-clock").start({
      clockPath = os.getenv("HOME") .. "/github/hagibis-mini-monitor/dist-local/index.html",
+     notify = true, -- 確認が済んだら false にしてよい
    })
    ```
 
 6. ミニモニターをつなぎ、システム設定 → ディスプレイで **960×640** を選んでおく（Mac が覚える）。
+
+## 実機での確認（初回）
+
+BetterDisplay（仮想ディスプレイ）は無くてよい。ふたは開けたままで確かめる。
+
+1. 普通の Chrome ウインドウを1つ開いておく（何かのページ）。
+2. ミニモニターをつなぐ → 数秒で「tanu-clock: ミニモニターを検出…」と出て、時計がミニモニターに全画面で開く。
+3. スリープ止めが効いているか（`Hammerspoon` の行に `PreventUserIdleDisplaySleep` と `PreventUserIdleSystemSleep` が出る）:
+
+   ```bash
+   pmset -g assertions | grep -i -A1 hammerspoon
+   ```
+
+4. ミニモニターを外す → 「…外れました…」と出て、**時計のウインドウだけ**が閉じる（手順1のウインドウは残る）。
+5. スリープ止めが外れたか（何も出なければよい）:
+
+   ```bash
+   pmset -g assertions | grep -i hammerspoon
+   ```
+
+6. もう一度つなぐ → 時計が開き直す。そのまま電源をつないでふたを閉じ、ミニモニターに時計が出続けるか見る。
+
+結果（うまくいかなかった手順と、Hammerspoon の Console の `tanu-clock` の記録）を教えてください。
 
 ## 毎回の置き方
 
@@ -54,8 +78,10 @@
 | 項目 | 既定 | 説明 |
 |---|---|---|
 | `clockPath` | （必須） | `dist-local/index.html` の絶対パス |
-| `query` | `""` | URL の後ろに付ける指定。例 `"?tanu=https://…"`、`"?theme=night"` |
+| `query` | `""` | URL に足す指定。例 `"tanu=https://…/tanu&theme=night"`（`display=mini` は自動で付く） |
+| `notify` | `false` | つないだ・外したときに画面に短く知らせる（確認用） |
 | `screenName` | `"TYPE-C"` | ミニモニターの画面名 |
+| `windowTitle` | `"たぬの卓上時計（ミニモニター）"` | 動かす・閉じる対象のウインドウ名。`display=mini` で開いたときだけ時計がこの名前になるので、普通のタブで開いた時計は巻き込まない |
 | `browser` | `"Google Chrome"` | 開くブラウザ |
 | `virtualDisplay` | `nil` | AI の作業用の仮想ディスプレイをつなぐ・外すコマンド（下記） |
 

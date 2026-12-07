@@ -16,10 +16,13 @@ local defaults = {
   screenName = "TYPE-C",
   -- 時計の index.html の絶対パス（npm run build:local で dist-local/index.html ができる）
   clockPath = nil,
-  -- URL の後ろに付ける指定（例 "?tanu=https://..."）
+  -- URL に足す指定（例 "tanu=https://...&theme=night"）。display=mini は常に付く
   query = "",
-  -- 時計ページの <title>。ウインドウを見分けるのに使う
-  windowTitle = "たぬの卓上時計",
+  -- ミニモニター用ウインドウの名前（display=mini で開いたときだけ時計がこの名前にする）。
+  -- この名前のウインドウだけを動かす・閉じる。普通のタブで開いた時計は巻き込まない。
+  windowTitle = "たぬの卓上時計（ミニモニター）",
+  -- つないだ・外したときに画面に短く知らせる（実機での確認用）
+  notify = false,
   browser = "Google Chrome",
   -- 仮想ディスプレイ（AI の作業用メイン画面）。つなぐ・外すコマンドを引数の配列で渡す。
   -- 例は README。nil なら何もしない。
@@ -65,7 +68,8 @@ local function clockUrl()
   local path = cfg.clockPath:gsub("[^%w%-%._~/]", function(c)
     return string.format("%%%02X", string.byte(c))
   end)
-  return "file://" .. path .. (cfg.query or "")
+  local extra = (cfg.query or ""):gsub("^%?", "")
+  return "file://" .. path .. "?display=mini" .. (extra ~= "" and ("&" .. extra) or "")
 end
 
 local function placeOnMini(win, mini)
@@ -111,8 +115,13 @@ local function setAwake(on)
   hs.caffeinate.set("systemIdle", on, true)
 end
 
+local function notify(msg)
+  log.i(msg)
+  if cfg.notify then hs.alert.show("tanu-clock: " .. msg, 3) end
+end
+
 local function dock()
-  log.i("ミニモニターを検出: つないだときの処理")
+  notify("ミニモニターを検出。時計を開き、スリープを止めます")
   docked = true
   if cfg.virtualDisplay then run(cfg.virtualDisplay.on) end
   setAwake(true)
@@ -124,11 +133,11 @@ local function dock()
 end
 
 local function undock()
-  log.i("ミニモニターが外れた: 元に戻す")
   docked = false
   closeClock()
   setAwake(false)
   if cfg.virtualDisplay then run(cfg.virtualDisplay.off) end
+  notify("ミニモニターが外れました。時計を閉じ、スリープ止めを解除しました")
 end
 
 local function reconcile()

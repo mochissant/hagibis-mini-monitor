@@ -1,4 +1,4 @@
-import { useMemo } from "react"
+import { useEffect, useMemo } from "react"
 import { Badge } from "@/components/ui/badge"
 import { ClockScreen } from "@/components/clock-screen"
 import { DepartureScreen } from "@/components/departure-screen"
@@ -14,6 +14,9 @@ import { useNow } from "@/hooks/use-now"
 import { useRemoteTanu } from "@/hooks/use-remote-tanu"
 import { useWakeLock } from "@/hooks/use-wake-lock"
 
+/** mac/hammerspoon/tanu-clock.lua の windowTitle と一致させる */
+export const MINI_WINDOW_TITLE = "たぬの卓上時計（ミニモニター）"
+
 export default function App() {
   const options = useMemo(() => readUrlOptions(window.location.search), [])
   const offsetMs = useMemo(() => (options.now ? options.now.getTime() - Date.now() : 0), [options])
@@ -26,6 +29,11 @@ export default function App() {
     () => ({ ...defaultConfig, timeZone: options.timeZone ?? defaultConfig.timeZone }),
     [options],
   )
+
+  // Hammerspoon はこの名前のウインドウだけを動かす・閉じる（普通のタブで開いた時計を巻き込まない）
+  useEffect(() => {
+    if (options.miniDisplay) document.title = MINI_WINDOW_TITLE
+  }, [options])
 
   const remoteTanu = useRemoteTanu(options.tanuUrl)
   const now = useNow(offsetMs)

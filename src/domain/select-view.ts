@@ -7,7 +7,8 @@ import { formatHM, MINUTE, minutesUntil } from "./time"
  * 画面はこの結果を表示するだけにする。
  */
 
-export type TanuPose = "idle" | "working" | "needs-confirmation"
+/** sleeping = 連携なし・更新が途切れた（寝姿）。idle = 連携ありで待機中 */
+export type TanuPose = "sleeping" | "idle" | "working" | "needs-confirmation"
 
 export type TanuView = {
   pose: TanuPose
@@ -93,7 +94,7 @@ function isLinked(now: Date, input: Input, config: Config): boolean {
 }
 
 function selectTanu(now: Date, input: Input, config: Config): TanuView {
-  if (!isLinked(now, input, config) || !input.tanu) return { pose: "idle", label: null }
+  if (!isLinked(now, input, config) || !input.tanu) return { pose: "sleeping", label: null }
   switch (input.tanu.state) {
     case "working":
       return { pose: "working", label: "調べもの中" }

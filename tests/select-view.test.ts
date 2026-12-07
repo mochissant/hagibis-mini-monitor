@@ -103,13 +103,18 @@ describe("たぬ", () => {
     message: null,
   })
 
-  it("連携なしは静かな姿・ラベルなし", () => {
-    expect(selectView(T, emptyInput, tokyo, day)).toMatchObject({ tanu: { pose: "idle", label: null } })
+  it("連携なしは寝姿・ラベルなし", () => {
+    expect(selectView(T, emptyInput, tokyo, day)).toMatchObject({ tanu: { pose: "sleeping", label: null } })
   })
 
-  it("状態が古ければ連携なしとして扱う", () => {
+  it("更新が途切れたら（10分超）寝姿に戻る", () => {
     const v = selectView(T, input({ tanu: linked("working", -11) }), tokyo, day)
-    expect(v).toMatchObject({ tanu: { pose: "idle", label: null } })
+    expect(v).toMatchObject({ tanu: { pose: "sleeping", label: null } })
+    expect(selectView(T, input({ tanu: linked("working", -10) }), tokyo, day)).toMatchObject({ tanu: { pose: "working" } })
+  })
+
+  it("連携ありの待機中は起きた姿", () => {
+    expect(selectView(T, input({ tanu: linked("idle") }), tokyo, day)).toMatchObject({ tanu: { pose: "idle", label: null } })
   })
 
   it("作業中・確認待ちはラベル付き", () => {
@@ -193,7 +198,7 @@ describe("サンプルの場面", () => {
     ["after-departure", { kind: "normal" }],
     ["no-events", { kind: "normal", supporting: null }],
     ["no-weather", { kind: "departure", weather: null }],
-    ["tanu-unknown", { tanu: { pose: "idle", label: null } }],
+    ["tanu-unknown", { tanu: { pose: "sleeping", label: null } }],
     ["tanu-working", { tanu: { pose: "working" } }],
     ["tanu-confirm", { tanu: { pose: "needs-confirmation" } }],
     ["tanu-message", { tanuMessage: "そろそろお茶にしよう" }],

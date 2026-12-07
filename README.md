@@ -50,7 +50,7 @@ npm run dev
 | `&theme=night` | 夜モード。キー **N** でも切り替え（保存される） |
 | `&tz=Asia/Tokyo` | タイムゾーンを固定（既定は Mac の時刻） |
 | `&wakelock=off` | 画面を消さない機能を止める |
-| `&tanu=https://…` | たぬの状態を受け口から取る（設計書 §12）。たぬだけ実データ、他はサンプル |
+| `&tanu=https://…/tanu` | たぬの状態を受け口から取る（設計書 §12、受け口の準備は [workers/tanu-receiver/README.md](workers/tanu-receiver/README.md)）。たぬだけ実データ、他はサンプル |
 
 キー **F** で全画面の切り替えもできる（ウインドウを一度クリックしてから）。
 

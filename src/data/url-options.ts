@@ -10,6 +10,8 @@ export type UrlOptions = {
   wakeLock: boolean
   /** たぬの受け口（§12）。http(s) のみ */
   tanuUrl: string | null
+  /** ミニモニター用のウインドウとして開かれた（Hammerspoon が付ける）。ウインドウ名を変えて見分けられるようにする */
+  miniDisplay: boolean
 }
 
 export function readUrlOptions(search: string): UrlOptions {
@@ -26,6 +28,7 @@ export function readUrlOptions(search: string): UrlOptions {
     timeZone: tz && isValidTimeZone(tz) ? tz : null,
     wakeLock: p.get("wakelock") !== "off",
     tanuUrl: readHttpUrl(p.get("tanu")),
+    miniDisplay: p.get("display") === "mini",
   }
 }
 
