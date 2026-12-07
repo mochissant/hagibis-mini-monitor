@@ -23,13 +23,13 @@ typography:
     fontFeature: '"tnum" 1'
   supporting:
     fontFamily: -apple-system, "Hiragino Sans", sans-serif
-    fontSize: 48px
+    fontSize: 56px
     fontWeight: 400
     lineHeight: 1.3
     fontFeature: '"tnum" 1'
   corner-clock:
     fontFamily: -apple-system, "Hiragino Sans", sans-serif
-    fontSize: 48px
+    fontSize: 56px
     fontWeight: 400
     lineHeight: 1
     fontFeature: '"tnum" 1'
@@ -82,7 +82,7 @@ components:
     rounded: "{rounded.sm}"
   hairline:
     backgroundColor: "{colors.border}"
-    height: 2px
+    height: 4px
   stage-night:
     backgroundColor: "{colors.night.background}"
     textColor: "{colors.night.foreground}"
@@ -118,8 +118,8 @@ components:
 - 書体は OS 標準（San Francisco / ヒラギノ角ゴ）のみ。Web フォントは読み込まない。
 - 数字はすべて等幅数字（`tnum`、Tailwind の `tabular-nums`）。分が変わっても桁の位置が動かない。
 - `display`（160px）は一画面に一つだけ。ふだんは現在時刻、出発前は「17:05 に出る」。140〜180px の範囲で実機を見て決める。
-- `supporting`（48px）は補足一行。48〜56px の範囲で実機を見て決める。実寸は縦5cmで、60〜70cm から読むため（根拠は `docs/hardware-hagibis.md` §6）。
-- `label`（32px）は「試作・サンプル」など読めなくても困らないものだけ。たぬの状態ラベル（「確認待ち」）は `tanu-message` と同じ 40px 以上。
+- `supporting`（56px）は補足一行。実機で「48px より大きいと嬉しい」と確認済み（2026-12-07、`docs/hardware-hagibis.md` §7）。
+- `label`（32px）は「試作・サンプル」など補助的なものだけ。実機で 32px は補助情報なら問題なしと確認済み。たぬの状態ラベル（「確認待ち」）は `tanu-message` と同じ 40px 以上。
 - 実機のパネルが 480×320 の可能性があるので、細い字（Light 以下）は使わない。
 - 出発前の画面では、現在時刻を `corner-clock` で左上に置く。主表示と大きさ・位置・文言で区別し、取り違えを防ぐ。
 
@@ -131,7 +131,7 @@ components:
 
 ## Elevation & Depth
 
-影は使わない。面は背景の一枚だけで、重なりや奥行きの表現はしない。区切りが必要なときだけ `border` 色の2px 線を一本使う（重ね掛けしない。1px は粗いパネルで消える）。
+影は使わない。面は背景の一枚だけで、重なりや奥行きの表現はしない。区切りが必要なときだけ `border` 色の4px 線を一本使う（重ね掛けしない）。実機のパネルは約480×320 で、1px は灰色に溶け、2px もかろうじて見える程度だった。
 
 ## Shapes
 
